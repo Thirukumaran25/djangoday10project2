@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-bold">Leave Requests</h2>
+    <a href="{% url 'leave_create' %}" class="bg-blue-600 text-white px-4 py-2 rounded">Request Leave</a>
+</div>
+
+<table class="w-full mt-6 bg-white shadow rounded">
+    <thead>
+        <tr class="bg-gray-200 text-left">
+            <th class="p-4">Employee</th>
+            <th class="p-4">Reason</th>
+            <th class="p-4">Start Date</th>
+            <th class="p-4">End Date</th>
+            <th class="p-4">Status</th>
+            <th class="p-4">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for leave in leaves %}
+        <tr class="border-t">
+            <td class="p-4">{{ leave.employee.username }}</td>
+            <td class="p-4">{{ leave.reason }}</td>
+            <td class="p-4">{{ leave.start_date|date:"F j, Y" }}</td>
+            <td class="p-4">{{ leave.end_date|date:"F j, Y" }}</td>
+            <td class="p-4">{{ leave.status }}</td>
+           <td class="p-4 space-x-2">
+                {% if leave.status == 'Pending' %}
+                    {% if user == leave.employee or user.is_superuser %}
+                    <a href="{% url 'leave_edit' leave.pk %}" class="text-blue-500 hover:underline">Edit</a>
+                    <a href="{% url 'leave_delete' leave.pk %}" class="text-red-500 hover:underline">Delete</a>
+                    {% endif %}
+
+                    {% if user.is_staff and not user.is_superuser and user != leave.employee %}
+                    <a href="{% url 'approve_leave' leave.pk %}" class="text-green-500 hover:underline">Approve</a>
+                    <a href="{% url 'reject_leave' leave.pk %}" class="text-yellow-500 hover:underline">Reject</a>
+                    {% endif %}
+
+                    {% if user.is_superuser and user != leave.employee %}
+                    <a href="{% url 'approve_leave' leave.pk %}" class="text-green-500 hover:underline">Approve</a>
+                    <a href="{% url 'reject_leave' leave.pk %}" class="text-yellow-500 hover:underline">Reject</a>
+                    {% endif %}
+                {% else %}
+                    <span class="text-gray-500">{{ leave.status }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="p-4 text-center">No leave requests found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
